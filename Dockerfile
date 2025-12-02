@@ -5,7 +5,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PIP_NO_CACHE_DIR=1 \
     HF_HUB_ENABLE_HF_TRANSFER=1
 
-# --- базовые утилиты + python ---
 RUN apt-get update && apt-get install -y \
     python3 python3-venv python3-pip \
     git curl ca-certificates && \
@@ -15,17 +14,21 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# --- ставим PyTorch под CUDA 12.1 + зависимости для FLUX 2 ---
 RUN pip install --upgrade pip && \
-    pip install "torch==2.5.1+cu121" "torchvision==0.20.1+cu121" --index-url https://download.pytorch.org/whl/cu121 && \
-    pip install fastapi uvicorn[standard] diffusers transformers accelerate pillow safetensors
+    pip install "torch==2.5.1+cu121" "torchvision==0.20.1+cu121" \
+        --index-url https://download.pytorch.org/whl/cu121 && \
+    pip install \
+        git+https://github.com/huggingface/diffusers.git@main \
+        transformers \
+        accelerate \
+        fastapi \
+        uvicorn[standard] \
+        pillow \
+        safetensors
 
-# --- сам сервис ---
 COPY service.py /app/service.py
 
-# Можешь переопределить снаружи:
-# - FLUX2_MODEL_ID (по умолчанию diffusers/FLUX.2-dev-bnb-4bit)
-ENV FLUX2_MODEL_ID="diffusers/FLUX.2-dev-bnb-4bit"
+ENV FLUX2_MODEL_ID="black-forest-labs/FLUX.2-dev"
 
 EXPOSE 5000
 
